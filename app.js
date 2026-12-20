@@ -84,7 +84,7 @@ D.paths.forEach(function(p){ var o=document.createElement("option"); o.value=p; 
 for(var sq=9;sq>=0;sq--){ var o2=document.createElement("option"); o2.value=sq; o2.textContent=sq; $("#selSeq").append(o2); }
 ORIGINS.forEach(function(x){ var o=document.createElement("option"); o.value=x[0]; if(x[1]) o.label=x[1]; $("#originList").append(o); });
 ["无甲","轻甲","中甲","重甲"].forEach(function(a){ var o=document.createElement("option"); o.value=a; o.textContent=a; document.querySelector("#selArmor").append(o); });
-var oi=document.querySelector("#originInput"); if(oi) oi.addEventListener("change", function(){ applyOrigin(); render(); scheduleSave(); });
+var oi=document.querySelector("#originInput"); if(oi) oi.addEventListener("change", function(){ S.origin=oi.value; applyOrigin(); render(); scheduleSave(); });
 CONTINENTS.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; $("#selContinent").append(o); });
 $$("[data-k]").forEach(function(el){ var k=el.dataset.k; var v=getPath(S,k); if(el.type==="checkbox"){ el.checked=!!v; } else { el.value = (el.type==="number") ? (v==null?0:v) : (v==null?"":v); } el.addEventListener("input", function(){ var val = el.type==="checkbox" ? el.checked : el.value; if(el.type==="number"){ val = val===""?"":Number(val); } setPath(S,k,val); render(); scheduleSave(); }); });
 function str(v){ v=Number(v)||0; return v<=9?Math.ceil(v/2):v-4; }
