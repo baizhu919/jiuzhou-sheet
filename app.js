@@ -22,6 +22,7 @@ function normalize(o){
   if(!o.skills || typeof o.skills!=="object") o.skills={};
   if(!o.profile) o.profile={desc:"",traits:"",notes:""};
   if(!o.money) o.money={gold:0,silver:0,copper:0};
+  if(!Array.isArray(o.originAuto)) o.originAuto=[];
   return o;
 }
 let SLOTS = loadSlots(); let S = normalize(currentSlot().state);
@@ -68,12 +69,22 @@ function save(){ var slot=currentSlot(); slot.state=S; slot.updated=Date.now();
   $("#saveState").textContent = "已保存 " + new Date().toLocaleTimeString("zh-CN",{hour12:false}); }
 function switchTo(id){ save(); SLOTS.current=id; S=normalize(currentSlot().state); if(location.hash) history.replaceState(null,"",location.pathname+location.search); fill(); render(); renderSlots(); }
 var st=null; function scheduleSave(){ clearTimeout(st); st=setTimeout(save,500); }
+function applyOrigin(){
+  var name=S.origin||""; var entry=null;
+  for(var i=0;i<ORIGINS.length;i++){ if(ORIGINS[i][0]===name){ entry=ORIGINS[i]; break; } }
+  (S.originAuto||[]).forEach(function(n){ if(S.skills[n] && S.skills[n].grow===1) S.skills[n].grow=0; });
+  var list=entry && entry[1] ? entry[1].split("、") : [];
+  var applied=[];
+  list.forEach(function(n){ if(S.skills[n]){ S.skills[n].grow=(S.skills[n].grow||0)+1; applied.push(n); } });
+  S.originAuto=applied;
+}
 function setPath(o,p,v){ var ps=p.split("."); for(var i=0;i<ps.length-1;i++){ o=o[ps[i]]=o[ps[i]]||{}; } o[ps[ps.length-1]]=v; }
 function getPath(o,p){ return p.split(".").reduce(function(a,k){ return a==null?undefined:a[k]; }, o); }
 D.paths.forEach(function(p){ var o=document.createElement("option"); o.value=p; o.textContent=p; $("#selPath").append(o); });
 for(var sq=9;sq>=0;sq--){ var o2=document.createElement("option"); o2.value=sq; o2.textContent=sq; $("#selSeq").append(o2); }
 ORIGINS.forEach(function(x){ var o=document.createElement("option"); o.value=x[0]; if(x[1]) o.label=x[1]; $("#originList").append(o); });
 ["无甲","轻甲","中甲","重甲"].forEach(function(a){ var o=document.createElement("option"); o.value=a; o.textContent=a; document.querySelector("#selArmor").append(o); });
+var oi=document.querySelector("#originInput"); if(oi) oi.addEventListener("change", function(){ applyOrigin(); render(); scheduleSave(); });
 CONTINENTS.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; $("#selContinent").append(o); });
 $$("[data-k]").forEach(function(el){ var k=el.dataset.k; var v=getPath(S,k); if(el.type==="checkbox"){ el.checked=!!v; } else { el.value = (el.type==="number") ? (v==null?0:v) : (v==null?"":v); } el.addEventListener("input", function(){ var val = el.type==="checkbox" ? el.checked : el.value; if(el.type==="number"){ val = val===""?"":Number(val); } setPath(S,k,val); render(); scheduleSave(); }); });
 function str(v){ v=Number(v)||0; return v<=9?Math.ceil(v/2):v-4; }
